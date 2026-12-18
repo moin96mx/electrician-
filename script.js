@@ -723,8 +723,20 @@ async function handleBookingSubmit(event) {
     const modalId =
         document.getElementById("modal-id");
 
-    const submitButton = event.submitter;
-    if (submitButton) submitButton.disabled = true;
+    const submitButton =
+        event.submitter ||
+        document.getElementById("booking-submit-button");
+    const originalSubmitContent =
+        submitButton ? submitButton.innerHTML : "";
+
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.setAttribute("aria-busy", "true");
+        submitButton.classList.add("is-loading");
+        submitButton.innerHTML =
+            '<span class="booking-submit-spinner" aria-hidden="true"></span>' +
+            '<span class="btn-text">বুকিং প্রসেস হচ্ছে…</span>';
+    }
 
     try {
         let attachment = null;
@@ -802,7 +814,12 @@ async function handleBookingSubmit(event) {
         alert(error.message || 'বুকিং জমা দেওয়া যায়নি। পরে আবার চেষ্টা করুন।');
         return;
     } finally {
-        if (submitButton) submitButton.disabled = false;
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.removeAttribute("aria-busy");
+            submitButton.classList.remove("is-loading");
+            submitButton.innerHTML = originalSubmitContent;
+        }
     }
 
     const modal =
@@ -838,6 +855,7 @@ function closeBookingModal() {
     if (form) {
 
         form.reset();
+        updateFileName(document.getElementById("blueprint-file"));
     }
 
     resetBookingLocationSelection();
